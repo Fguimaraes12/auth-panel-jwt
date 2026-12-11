@@ -1,14 +1,13 @@
-import { NextResponse } from 'next/server'
+import { NextResponse, type NextRequest } from 'next/server'
+import { clearSessionCookies } from '@/lib/session'
 
-export async function POST(request: Request) {
-    const token = request.headers.get('cookie')?.match(/token=([^;]+)/)?.[1]
-
-    if (!token) {
+export async function POST(request: NextRequest) {
+    if (!request.cookies.has('token') && !request.cookies.has('refreshToken')) {
         return NextResponse.json({ message: 'Não autenticado' }, { status: 401 })
     }
 
     const response = NextResponse.json({ message: 'Logout feito com sucesso' })
-    response.cookies.set('token', '', { path: '/', maxAge: 0 })
+    clearSessionCookies(response)
 
     return response
 }
