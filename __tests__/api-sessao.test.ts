@@ -23,8 +23,10 @@ describe('/api/me', () => {
         expect(await response.json()).toEqual({ message: 'Não autenticado' })
     })
 
-    test('com token válido devolve o usuário', async () => {
-        fetchMock.mockResolvedValue(Response.json({ id: 1, username: 'emilys' }))
+    test('com token válido devolve o usuário sem senha nem documentos', async () => {
+        fetchMock.mockResolvedValue(
+            Response.json({ id: 1, username: 'emilys', password: 'emilyspass', ssn: '900-590-289' }),
+        )
 
         const response = await me(request('/api/me', 'token=abc123'))
 
