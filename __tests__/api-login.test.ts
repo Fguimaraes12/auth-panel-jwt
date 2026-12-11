@@ -14,23 +14,26 @@ function loginRequest(body: unknown) {
     })
 }
 
-test('login válido grava o token em cookie httpOnly', async () => {
+test('login válido grava os tokens em cookies httpOnly e não os devolve no JSON', async () => {
     fetchMock.mockResolvedValue(
-        Response.json({ id: 1, username: 'emilys', accessToken: 'abc123', refreshToken: 'r' }),
+        Response.json({ id: 1, username: 'emilys', accessToken: 'abc123', refreshToken: 'r1' }),
     )
 
     const response = await POST(loginRequest({ username: 'emilys', password: 'emilyspass' }))
-    const cookie = response.cookies.get('token')
 
     expect(response.status).toBe(200)
-    expect(cookie?.value).toBe('abc123')
-    expect(cookie?.httpOnly).toBe(true)
-    expect(cookie?.sameSite).toBe('strict')
+    expect(await response.json()).toEqual({ id: 1, username: 'emilys' })
+    expect(response.cookies.get('token')).toMatchObject({
+        value: 'abc123',
+        httpOnly: true,
+        sameSite: 'strict',
+    })
+    expect(response.cookies.get('refreshToken')).toMatchObject({ value: 'r1', httpOnly: true })
     expect(fetchMock).toHaveBeenCalledWith(
         'https://dummyjson.com/auth/login',
         expect.objectContaining({
             method: 'POST',
-            body: JSON.stringify({ username: 'emilys', password: 'emilyspass' }),
+            body: JSON.stringify({ username: 'emilys', password: 'emilyspass', expiresInMins: 60 }),
         }),
     )
 })
@@ -43,4 +46,19 @@ test('credenciais inválidas repassam o status e não gravam cookie', async () =
     expect(response.status).toBe(400)
     expect(await response.json()).toEqual({ message: 'Usuário ou senha inválidos' })
     expect(response.cookies.get('token')).toBeUndefined()
+})
+
+test('campos vazios respondem 400 sem chamar a DummyJSON', async () => {
+    const response = await POST(loginRequest({ username: 'emilys' }))
+
+    expect(response.status).toBe(400)
+    expect(fetchMock).not.toHaveBeenCalled()
+})
+
+test('DummyJSON fora do ar responde 502', async () => {
+    fetchMock.mockRejectedValue(new TypeError('fetch failed'))
+
+    const response = await POST(loginRequest({ username: 'emilys', password: 'emilyspass' }))
+
+    expect(response.status).toBe(502)
 })

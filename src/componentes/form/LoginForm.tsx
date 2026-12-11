@@ -20,6 +20,9 @@ export default function LoginForm() {
             <form onSubmit={handleSubmit}>
                 <input
                     type="text"
+                    aria-label="Usuário"
+                    autoComplete="username"
+                    required
                     value={loginForm.username}
                     onChange={(e) =>
                         setLoginForm((prev) => ({
@@ -29,7 +32,10 @@ export default function LoginForm() {
                     }
                 />
                 <input
-                    type="text"
+                    type="password"
+                    aria-label="Senha"
+                    autoComplete="current-password"
+                    required
                     value={loginForm.password}
                     onChange={(e) =>
                         setLoginForm((prev) => ({

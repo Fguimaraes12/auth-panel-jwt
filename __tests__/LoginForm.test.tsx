@@ -12,10 +12,15 @@ function renderForm(state: { isPending?: boolean; isError?: boolean } = {}) {
         isError: false,
         ...state,
     } as unknown as ReturnType<typeof useLogin>)
-    const { container } = render(<LoginForm />)
-    const [usuario, senha] = container.querySelectorAll('input')
-    return { mutate, usuario, senha }
+    render(<LoginForm />)
+    return { mutate, usuario: screen.getByLabelText('Usuário'), senha: screen.getByLabelText('Senha') }
 }
+
+test('a senha fica oculta enquanto é digitada', () => {
+    const { senha } = renderForm()
+
+    expect(senha).toHaveAttribute('type', 'password')
+})
 
 test('envia o usuário e a senha digitados', () => {
     const { mutate, usuario, senha } = renderForm()

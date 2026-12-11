@@ -3,7 +3,7 @@ export type LoginPayload = {
     password: string
 }
 
-export type LoginResponse = {
+export type User = {
     id: number
     username: string
     email: string
@@ -11,6 +11,13 @@ export type LoginResponse = {
     lastName: string
     gender: string
     image: string
+}
+
+// O que /api/login devolve ao navegador: só o usuário, sem tokens.
+export type LoginResponse = User
+
+// O que a DummyJSON devolve para a API route.
+export type DummyAuthResponse = User & {
     accessToken: string
     refreshToken: string
 }
