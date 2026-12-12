@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { DUMMYJSON_URL } from '@/lib/session'
+import type { User } from '@/types/Login'
 
 export async function GET(request: NextRequest) {
     const token = request.cookies.get('token')?.value
@@ -24,5 +25,8 @@ export async function GET(request: NextRequest) {
         return NextResponse.json({ message: 'Serviço de autenticação indisponível' }, { status: 502 })
     }
 
-    return NextResponse.json(await dummyResponse.json())
+    // A DummyJSON devolve também senha, documentos e dados bancários: só repassa o que a tela usa.
+    const { id, username, email, firstName, lastName, gender, image, role }: User =
+        await dummyResponse.json()
+    return NextResponse.json({ id, username, email, firstName, lastName, gender, image, role })
 }

@@ -11,6 +11,7 @@ export type User = {
     lastName: string
     gender: string
     image: string
+    role?: string // só vem no /api/me
 }
 
 // O que /api/login devolve ao navegador: só o usuário, sem tokens.
